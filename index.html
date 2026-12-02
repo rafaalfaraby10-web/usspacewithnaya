@@ -383,7 +383,6 @@
       100% { transform: scale(1, 1) translateY(0); }
     }
 
-    /* Cat Ears */
     .pet-ear {
       position: absolute;
       top: -12px;
@@ -396,7 +395,6 @@
     .pet-ear.left { left: 14px; transform: rotate(-18deg); }
     .pet-ear.right { right: 14px; transform: scaleX(-1) rotate(-18deg); }
 
-    /* Pet Face */
     .pet-face {
       position: absolute;
       inset: 0;
@@ -704,7 +702,7 @@
       outline: none;
     }
 
-    /* Profile & PIN Lock Screen */
+    /* Profile & PIN Lock Screen + Surprise Reveal */
     .lock-overlay {
       position: fixed;
       inset: 0;
@@ -829,6 +827,68 @@
       border-color: transparent;
       background: transparent;
     }
+
+    /* One-Time Surprise Reveal Overlay */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(7, 8, 12, 0.88);
+      backdrop-filter: blur(34px) saturate(170%);
+      -webkit-backdrop-filter: blur(34px) saturate(170%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      transition: opacity 0.35s ease;
+    }
+
+    .welcome-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 32px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+      animation: fadeUp 0.45s ease;
+    }
+
+    .welcome-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-naura);
+      background: rgba(249, 168, 212, 0.12);
+      border: 1px solid rgba(249, 168, 212, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .welcome-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 18px;
+      border-radius: 18px;
+      border: none;
+      background: #f8fafc;
+      color: #090a0f;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(248, 250, 252, 0.2);
+      transition: transform 0.15s ease;
+    }
+
+    .welcome-btn:active {
+      transform: scale(0.97);
+    }
   </style>
 </head>
 <body>
@@ -842,11 +902,11 @@
   <div id="lockOverlay" class="lock-overlay">
     <div class="lock-card glass">
       <div>
-        <div style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em;">UsSpace</div>
-        <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 4px;">Pilih profil kamu & masukin PIN berdua</div>
+        <div id="lockTitle" style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em;">UsSpace</div>
+        <div id="lockSubtitle" style="font-size: 12.5px; color: var(--text-secondary); margin-top: 4px;">Pilih profil kamu & masukin PIN</div>
       </div>
 
-      <div class="profile-selector">
+      <div id="profileSelector" class="profile-selector">
         <button type="button" class="profile-choice selected" data-pick="rafa">
           <span style="font-weight: 700; font-size: 14px;">Rafa</span>
           <span style="font-size: 11px; color: var(--accent-rafa);">iOS</span>
@@ -881,9 +941,22 @@
     </div>
   </div>
 
+  <!-- One-Time Surprise Welcome Card for Naura -->
+  <div id="welcomeOverlay" class="welcome-overlay hidden">
+    <div class="welcome-card glass">
+      <span class="welcome-pill">Khusus buat Naura 🤍</span>
+      <div style="font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25;">
+        Selamat datang di UsSpace
+      </div>
+      <p id="welcomeText" style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">
+        Tempat kecil yang aku bikinin khusus buat kita berdua—biar bisa tukar kabar, coret-coret bareng, dan rawat Mochi tiap hari dari HP masing-masing.
+      </p>
+      <button type="button" id="enterSpaceBtn" class="welcome-btn">Masuk ke Ruang Kita</button>
+    </div>
+  </div>
+
   <!-- Main Couple Space -->
   <main class="app-shell">
-    <!-- Top Header -->
     <header class="top-bar">
       <div class="brand-pill glass">
         <span id="syncDot" class="sync-dot offline"></span>
@@ -898,7 +971,7 @@
         </div>
       </div>
 
-      <button type="button" id="activeUserPill" class="user-pill glass" title="Ganti / Kunci Profil">
+      <button type="button" id="activeUserPill" class="user-pill glass" title="Kunci Layar">
         <span id="activeUserLabel">Rafa</span>
         <span style="opacity: 0.5;">🔒</span>
       </button>
@@ -1055,9 +1128,12 @@
     import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     // ==========================================
-    // 1. KONFIGURASI UTAMA (EDIT PIN DI SINI)
+    // 1. KONFIGURASI PIN & FIREBASE
     // ==========================================
-    const SHARED_PIN = "2026";
+    const USER_PINS = {
+      rafa: "0210",
+      naura: "2401"
+    };
     const ROOM_PATH = "usspace/couple_room";
 
     const firebaseConfig = {
@@ -1111,7 +1187,12 @@
     // ==========================================
     // 3. STATE & HELPER WAKTU
     // ==========================================
-    let currentUser = localStorage.getItem("usspace_user") || "rafa";
+    const urlParams = new URLSearchParams(window.location.search);
+    const forcedRole = urlParams.get("for"); // "naura" atau "rafa"
+
+    let currentUser = (forcedRole === "naura" || forcedRole === "rafa")
+      ? forcedRole
+      : (localStorage.getItem("usspace_user") || "rafa");
     let selectedLoginUser = currentUser;
     let enteredPin = "";
 
@@ -1163,17 +1244,38 @@
     }
 
     // ==========================================
-    // 4. LOCK SCREEN & PROFILE SELECTION
+    // 4. LOCK SCREEN, DUAL PIN & SURPRISE REVEAL
     // ==========================================
     const lockOverlay = document.getElementById("lockOverlay");
+    const welcomeOverlay = document.getElementById("welcomeOverlay");
+    const profileSelector = document.getElementById("profileSelector");
+    const lockTitle = document.getElementById("lockTitle");
+    const lockSubtitle = document.getElementById("lockSubtitle");
     const pinDotsEl = document.getElementById("pinDots");
     const dots = Array.from(pinDotsEl.querySelectorAll(".pin-dot"));
 
+    function configureLockUI() {
+      if (forcedRole === "naura" || forcedRole === "rafa") {
+        selectedLoginUser = forcedRole;
+        profileSelector.style.display = "none";
+        lockTitle.textContent = forcedRole === "naura" ? "Hai, Naura 🤍" : "Hai, Rafa";
+        lockSubtitle.textContent = "Masukin PIN kamu buat buka";
+      } else {
+        profileSelector.style.display = "grid";
+        document.querySelectorAll(".profile-choice").forEach((b) => {
+          b.classList.toggle("selected", b.dataset.pick === selectedLoginUser);
+        });
+      }
+    }
+
     function checkUnlockState() {
-      const savedPin = localStorage.getItem("usspace_pin_ok");
+      configureLockUI();
+      const savedPin = localStorage.getItem("usspace_unlocked_pin");
       const savedUser = localStorage.getItem("usspace_user");
-      if (savedPin === SHARED_PIN && (savedUser === "rafa" || savedUser === "naura")) {
-        currentUser = savedUser;
+      const targetUser = (forcedRole === "naura" || forcedRole === "rafa") ? forcedRole : savedUser;
+
+      if ((targetUser === "rafa" || targetUser === "naura") && savedPin === USER_PINS[targetUser]) {
+        currentUser = targetUser;
         lockOverlay.classList.add("hidden");
         applyUserRoleUI();
       } else {
@@ -1192,6 +1294,8 @@
         document.querySelectorAll(".profile-choice").forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
         selectedLoginUser = btn.dataset.pick;
+        enteredPin = "";
+        updatePinDots();
       });
     });
 
@@ -1211,14 +1315,20 @@
       updatePinDots();
 
       if (enteredPin.length === 4) {
-        if (enteredPin === SHARED_PIN) {
+        const expectedPin = USER_PINS[selectedLoginUser];
+        if (enteredPin === expectedPin) {
           currentUser = selectedLoginUser;
           localStorage.setItem("usspace_user", currentUser);
-          localStorage.setItem("usspace_pin_ok", SHARED_PIN);
+          localStorage.setItem("usspace_unlocked_pin", expectedPin);
           enteredPin = "";
           updatePinDots();
           lockOverlay.classList.add("hidden");
           applyUserRoleUI();
+
+          // Tampilkan kartu kejutan sekali saja saat Naura pertama kali masuk
+          if (currentUser === "naura" && localStorage.getItem("usspace_naura_welcomed") !== "1") {
+            welcomeOverlay.classList.remove("hidden");
+          }
         } else {
           pinDotsEl.classList.add("shake");
           setTimeout(() => {
@@ -1230,15 +1340,22 @@
       }
     }
 
+    document.getElementById("enterSpaceBtn").addEventListener("click", () => {
+      localStorage.setItem("usspace_naura_welcomed", "1");
+      welcomeOverlay.classList.add("hidden");
+    });
+
     document.getElementById("keypad").addEventListener("click", (e) => {
       const btn = e.target.closest(".key-btn");
       if (btn) handlePinDigit(btn.dataset.key);
     });
 
     document.getElementById("activeUserPill").addEventListener("click", () => {
-      localStorage.removeItem("usspace_pin_ok");
+      localStorage.removeItem("usspace_unlocked_pin");
+      selectedLoginUser = currentUser;
       enteredPin = "";
       updatePinDots();
+      configureLockUI();
       lockOverlay.classList.remove("hidden");
     });
 
