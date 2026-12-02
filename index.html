@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>UsSpace</title>
+
+  <!-- PWA & iOS Native Web App Config -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#090a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UsSpace" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+
+  <style>
+    :root {
+      --bg-base: #07080c;
+      --glass-bg: rgba(255, 255, 255, 0.065);
+      --glass-bg-strong: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.32);
+      --text-primary: #f5f7fa;
+      --text-secondary: rgba(245, 247, 250, 0.62);
+      --text-muted: rgba(245, 247, 250, 0.38);
+      --accent-rafa: #7dd3fc;
+      --accent-naura: #f9a8d4;
+      --accent-warm: #fde68a;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    /* Ambient Liquid Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 20% 15%, #131829 0%, #07080c 60%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.38;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 260px;
+      height: 260px;
+      background: #38bdf8;
+      top: -60px;
+      left: -50px;
+    }
+
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      background: #f472b6;
+      bottom: -80px;
+      right: -60px;
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 200px;
+      height: 200px;
+      background: #a78bfa;
+      top: 42%;
+      left: 35%;
+      opacity: 0.2;
+      animation-delay: -11s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -28px) scale(1.08); }
+    }
+
+    /* Liquid Glass Surface */
+    .glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 0 var(--glass-highlight),
+        0 14px 36px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Main App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+      transition: background 0.3s;
+    }
+
+    .sync-dot.offline {
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .checkin-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 6px;
+      border-left: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .ci-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .ci-dot.rafa.done {
+      background: var(--accent-rafa);
+      box-shadow: 0 0 8px var(--accent-rafa);
+    }
+
+    .ci-dot.naura.done {
+      background: var(--accent-naura);
+      box-shadow: 0 0 8px var(--accent-naura);
+    }
+
+    .user-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.15s ease;
+    }
+
+    .user-pill:active {
+      transform: scale(0.95);
+    }
+
+    /* Status Cards Grid */
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-card {
+      border-radius: 22px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .status-card.is-me {
+      cursor: pointer;
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .status-card.is-me:active {
+      transform: scale(0.98);
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .name-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .avatar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .status-text {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .edit-hint {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: auto;
+    }
+
+    /* Segmented Mode Switcher */
+    .segmented-wrap {
+      padding: 4px;
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      z-index: 1;
+    }
+
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* View Panels */
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Virtual Pet Room */
+    .pet-stage {
+      border-radius: 28px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pet-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pet-avatar-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pet-body {
+      width: 112px;
+      height: 98px;
+      border-radius: 48% 48% 44% 44%;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(215, 223, 238, 0.78));
+      box-shadow:
+        inset 0 -10px 18px rgba(15, 23, 42, 0.18),
+        inset 0 4px 10px rgba(255, 255, 255, 0.95),
+        0 18px 32px rgba(0, 0, 0, 0.45);
+      position: relative;
+      animation: petBreathe 3.2s ease-in-out infinite;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pet-body.bounce {
+      animation: petJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes petBreathe {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-5px) scale(1.02, 0.98); }
+    }
+
+    @keyframes petJump {
+      0% { transform: scale(1, 1) translateY(0); }
+      35% { transform: scale(1.12, 0.88) translateY(4px); }
+      65% { transform: scale(0.94, 1.08) translateY(-18px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+
+    /* Cat Ears */
+    .pet-ear {
+      position: absolute;
+      top: -12px;
+      width: 28px;
+      height: 30px;
+      background: linear-gradient(160deg, #ffffff, #cbd5e1);
+      border-radius: 8px 22px 4px 4px;
+      z-index: -1;
+    }
+    .pet-ear.left { left: 14px; transform: rotate(-18deg); }
+    .pet-ear.right { right: 14px; transform: scaleX(-1) rotate(-18deg); }
+
+    /* Pet Face */
+    .pet-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 12px;
+    }
+
+    .pet-eyes {
+      display: flex;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .eye {
+      width: 11px;
+      height: 14px;
+      background: #0f172a;
+      border-radius: 50%;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .eye::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 4px;
+      height: 4px;
+      background: #ffffff;
+      border-radius: 50%;
+    }
+
+    .pet-body.sleepy .eye {
+      height: 3px;
+      border-radius: 4px;
+    }
+    .pet-body.sleepy .eye::after { display: none; }
+
+    .pet-cheeks {
+      display: flex;
+      gap: 44px;
+      margin-top: 4px;
+    }
+
+    .cheek {
+      width: 12px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(244, 114, 182, 0.55);
+    }
+
+    .pet-mouth {
+      width: 12px;
+      height: 6px;
+      border-bottom: 2.5px solid #0f172a;
+      border-radius: 0 0 12px 12px;
+      margin-top: -2px;
+    }
+
+    .floating-heart {
+      position: absolute;
+      font-size: 20px;
+      pointer-events: none;
+      animation: floatHeart 1s ease-out forwards;
+    }
+
+    @keyframes floatHeart {
+      0% { opacity: 1; transform: translateY(0) scale(0.7); }
+      100% { opacity: 0; transform: translateY(-55px) scale(1.25); }
+    }
+
+    /* Pet Meters */
+    .pet-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Pet Actions */
+    .pet-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .action-btn {
+      padding: 12px 8px;
+      border-radius: 18px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .action-emoji {
+      font-size: 18px;
+    }
+
+    .pet-log {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    /* Live Doodle Panel */
+    .doodle-card {
+      border-radius: 28px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .doodle-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .canvas-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #10131c;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    canvas#doodleCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .doodle-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch.active {
+      transform: scale(1.18);
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+    }
+
+    .tool-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 7px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mini-btn.primary {
+      background: rgba(255, 255, 255, 0.92);
+      color: #090a0f;
+      border-color: transparent;
+    }
+
+    /* Status Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 6, 10, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 28px;
+      padding: 20px;
+      margin-bottom: var(--safe-bottom);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .status-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .glass-input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Profile & PIN Lock Screen */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 8, 12, 0.85);
+      backdrop-filter: blur(32px) saturate(160%);
+      -webkit-backdrop-filter: blur(32px) saturate(160%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.3s ease;
+    }
+
+    .lock-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 32px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .profile-selector {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .profile-choice {
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .profile-choice.selected {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: var(--text-primary);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin: 4px 0;
+    }
+
+    .pin-dots.shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      transition: all 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 68px);
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .key-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .key-btn:active {
+      background: rgba(255, 255, 255, 0.24);
+      transform: scale(0.93);
+    }
+
+    .key-btn.fn {
+      font-size: 14px;
+      color: var(--text-secondary);
+      border-color: transparent;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Lock & Profile Onboarding Overlay -->
+  <div id="lockOverlay" class="lock-overlay">
+    <div class="lock-card glass">
+      <div>
+        <div style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em;">UsSpace</div>
+        <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 4px;">Pilih profil kamu & masukin PIN berdua</div>
+      </div>
+
+      <div class="profile-selector">
+        <button type="button" class="profile-choice selected" data-pick="rafa">
+          <span style="font-weight: 700; font-size: 14px;">Rafa</span>
+          <span style="font-size: 11px; color: var(--accent-rafa);">iOS</span>
+        </button>
+        <button type="button" class="profile-choice" data-pick="naura">
+          <span style="font-weight: 700; font-size: 14px;">Naura</span>
+          <span style="font-size: 11px; color: var(--accent-naura);">Android</span>
+        </button>
+      </div>
+
+      <div id="pinDots" class="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn fn" data-key="clear">Clear</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn fn" data-key="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Couple Space -->
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-pill glass">
+        <span id="syncDot" class="sync-dot offline"></span>
+        <span class="brand-title">UsSpace</span>
+      </div>
+
+      <div class="streak-pill glass" title="Daily Check-in Streak">
+        <span>🔥 <span id="streakCount">0</span> Hari</span>
+        <div class="checkin-dots">
+          <span id="dotRafa" class="ci-dot rafa" title="Rafa hari ini"></span>
+          <span id="dotNaura" class="ci-dot naura" title="Naura hari ini"></span>
+        </div>
+      </div>
+
+      <button type="button" id="activeUserPill" class="user-pill glass" title="Ganti / Kunci Profil">
+        <span id="activeUserLabel">Rafa</span>
+        <span style="opacity: 0.5;">🔒</span>
+      </button>
+    </header>
+
+    <!-- Live Status Board -->
+    <section class="status-grid">
+      <div id="cardRafa" class="status-card glass">
+        <div class="status-header">
+          <span class="name-tag">
+            <span class="avatar-dot" style="background: var(--accent-rafa);"></span>
+            <span>Rafa</span>
+          </span>
+          <span id="timeRafa" class="status-time">—</span>
+        </div>
+        <div id="textRafa" class="status-text">Belum update status</div>
+        <div id="hintRafa" class="edit-hint"></div>
+      </div>
+
+      <div id="cardNaura" class="status-card glass">
+        <div class="status-header">
+          <span class="name-tag">
+            <span class="avatar-dot" style="background: var(--accent-naura);"></span>
+            <span>Naura</span>
+          </span>
+          <span id="timeNaura" class="status-time">—</span>
+        </div>
+        <div id="textNaura" class="status-text">Belum update status</div>
+        <div id="hintNaura" class="edit-hint"></div>
+      </div>
+    </section>
+
+    <!-- Segmented Switch -->
+    <nav class="segmented-wrap glass">
+      <button type="button" class="seg-btn active" data-tab="pet">🐾 Mochi</button>
+      <button type="button" class="seg-btn" data-tab="doodle">🎨 Live Doodle</button>
+    </nav>
+
+    <!-- Panel 1: Virtual Pet -->
+    <section id="panelPet" class="panel active">
+      <div class="pet-stage glass">
+        <div id="petMoodBadge" class="pet-badge">Mochi lagi senang ✨</div>
+
+        <div id="petTapArea" class="pet-avatar-wrap">
+          <div id="petBody" class="pet-body">
+            <div class="pet-ear left"></div>
+            <div class="pet-ear right"></div>
+            <div class="pet-face">
+              <div class="pet-eyes">
+                <div class="eye"></div>
+                <div class="eye"></div>
+              </div>
+              <div class="pet-cheeks">
+                <div class="cheek"></div>
+                <div class="cheek"></div>
+              </div>
+              <div class="pet-mouth"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pet-stats">
+          <div class="stat-box">
+            <div class="stat-top"><span>Kenyang</span><span id="valHunger">80%</span></div>
+            <div class="stat-bar"><div id="barHunger" class="stat-fill" style="width: 80%; background: #fde68a;"></div></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-top"><span>Sayang</span><span id="valLove">85%</span></div>
+            <div class="stat-bar"><div id="barLove" class="stat-fill" style="width: 85%; background: #f9a8d4;"></div></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-top"><span>Energi</span><span id="valEnergy">75%</span></div>
+            <div class="stat-bar"><div id="barEnergy" class="stat-fill" style="width: 75%; background: #7dd3fc;"></div></div>
+          </div>
+        </div>
+
+        <div class="pet-actions">
+          <button type="button" class="action-btn" data-pet-action="feed">
+            <span class="action-emoji">🍙</span>
+            <span>Kasih Makan</span>
+          </button>
+          <button type="button" class="action-btn" data-pet-action="pet">
+            <span class="action-emoji">🤍</span>
+            <span>Elus</span>
+          </button>
+          <button type="button" class="action-btn" data-pet-action="energy">
+            <span class="action-emoji">⚡</span>
+            <span>Kirim Energi</span>
+          </button>
+        </div>
+
+        <div id="petLastLog" class="pet-log">Rawat Mochi bareng tiap hari biar streak nyala</div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Live Doodle Board -->
+    <section id="panelDoodle" class="panel">
+      <div class="doodle-card glass">
+        <div class="doodle-meta">
+          <span id="doodleInfo">Kanvas sinkron real-time</span>
+          <span id="doodleSyncStatus" style="font-size: 11px;">Siap</span>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="doodleCanvas" width="640" height="640"></canvas>
+        </div>
+
+        <div class="doodle-toolbar">
+          <div class="swatches" id="swatchList">
+            <button type="button" class="swatch active" data-color="#f8fafc" style="background: #f8fafc;"></button>
+            <button type="button" class="swatch" data-color="#7dd3fc" style="background: #7dd3fc;"></button>
+            <button type="button" class="swatch" data-color="#f9a8d4" style="background: #f9a8d4;"></button>
+            <button type="button" class="swatch" data-color="#fde68a" style="background: #fde68a;"></button>
+            <button type="button" class="swatch" data-color="#86efac" style="background: #86efac;"></button>
+            <button type="button" class="swatch" data-color="#10131c" style="background: #10131c;" title="Penghapus"></button>
+          </div>
+
+          <div class="tool-btns">
+            <button type="button" id="btnBrushSize" class="mini-btn">Tipis</button>
+            <button type="button" id="btnUndo" class="mini-btn">Undo</button>
+            <button type="button" id="btnClear" class="mini-btn">Clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Update Status Sheet -->
+  <div id="statusModal" class="modal-backdrop">
+    <div class="modal-sheet glass">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <strong style="font-size: 15px;">Update Status Kamu</strong>
+        <button type="button" id="closeStatusModal" class="mini-btn">Tutup</button>
+      </div>
+
+      <div class="preset-grid" id="statusPresets">
+        <button type="button" class="preset-chip">Lagi kangen 💭</button>
+        <button type="button" class="preset-chip">Di jalan 🛵</button>
+        <button type="button" class="preset-chip">Lagi nugas 💻</button>
+        <button type="button" class="preset-chip">Gabut 🥱</button>
+        <button type="button" class="preset-chip">Main game 🎮</button>
+        <button type="button" class="preset-chip">Mau istirahat 😴</button>
+      </div>
+
+      <div class="status-input-row">
+        <input id="customStatusInput" class="glass-input" type="text" maxlength="48" placeholder="Tulis status singkat..." />
+        <button type="button" id="saveStatusBtn" class="mini-btn primary" style="padding: 0 16px;">Kirim</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    // ==========================================
+    // 1. KONFIGURASI UTAMA (EDIT PIN DI SINI)
+    // ==========================================
+    const SHARED_PIN = "2026";
+    const ROOM_PATH = "usspace/couple_room";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkVXucEJ32__4P5qIG83z8-3-SHvvg-Ik",
+      authDomain: "usspacewithnaya.firebaseapp.com",
+      databaseURL: "https://usspacewithnaya-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "usspacewithnaya",
+      storageBucket: "usspacewithnaya.firebasestorage.app",
+      messagingSenderId: "290501171387",
+      appId: "1:290501171387:web:69fd5318df8fa82de3f19e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const roomRef = ref(db, ROOM_PATH);
+
+    // ==========================================
+    // 2. GENERATE ICON APPLE TOUCH OTOMATIS
+    // ==========================================
+    (function generateAppIcon() {
+      const iconCanvas = document.createElement("canvas");
+      iconCanvas.width = 512;
+      iconCanvas.height = 512;
+      const ictx = iconCanvas.getContext("2d");
+
+      const grad = ictx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, "#171c2e");
+      grad.addColorStop(1, "#07080c");
+      ictx.fillStyle = grad;
+      ictx.fillRect(0, 0, 512, 512);
+
+      ictx.fillStyle = "rgba(125, 211, 252, 0.25)";
+      ictx.beginPath();
+      ictx.arc(170, 180, 120, 0, Math.PI * 2);
+      ictx.fill();
+
+      ictx.fillStyle = "rgba(249, 168, 212, 0.25)";
+      ictx.beginPath();
+      ictx.arc(340, 330, 130, 0, Math.PI * 2);
+      ictx.fill();
+
+      ictx.fillStyle = "#f8fafc";
+      ictx.font = "700 140px -apple-system, BlinkMacSystemFont, sans-serif";
+      ictx.textAlign = "center";
+      ictx.textBaseline = "middle";
+      ictx.fillText("US", 256, 264);
+
+      document.getElementById("apple-touch-icon").href = iconCanvas.toDataURL("image/png");
+    })();
+
+    // ==========================================
+    // 3. STATE & HELPER WAKTU
+    // ==========================================
+    let currentUser = localStorage.getItem("usspace_user") || "rafa";
+    let selectedLoginUser = currentUser;
+    let enteredPin = "";
+
+    let remoteState = {
+      status: {
+        rafa: { text: "Belum update status", updatedAt: 0 },
+        naura: { text: "Belum update status", updatedAt: 0 }
+      },
+      pet: {
+        hunger: 80,
+        love: 85,
+        energy: 75,
+        lastActionText: "Rawat Mochi bareng tiap hari biar streak nyala",
+        lastActionAt: Date.now()
+      },
+      streak: {
+        count: 0,
+        lastDate: "",
+        rafaToday: false,
+        nauraToday: false
+      },
+      doodle: {
+        imageData: "",
+        by: "",
+        updatedAt: 0
+      }
+    };
+
+    function getLocalDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatClock(ts) {
+      if (!ts) return "—";
+      const d = new Date(ts);
+      const now = new Date();
+      const timeStr = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      if (d.toDateString() === now.toDateString()) return timeStr;
+      return `${d.getDate()}/${d.getMonth() + 1} ${timeStr}`;
+    }
+
+    function capitalize(str) {
+      return str === "naura" ? "Naura" : "Rafa";
+    }
+
+    // ==========================================
+    // 4. LOCK SCREEN & PROFILE SELECTION
+    // ==========================================
+    const lockOverlay = document.getElementById("lockOverlay");
+    const pinDotsEl = document.getElementById("pinDots");
+    const dots = Array.from(pinDotsEl.querySelectorAll(".pin-dot"));
+
+    function checkUnlockState() {
+      const savedPin = localStorage.getItem("usspace_pin_ok");
+      const savedUser = localStorage.getItem("usspace_user");
+      if (savedPin === SHARED_PIN && (savedUser === "rafa" || savedUser === "naura")) {
+        currentUser = savedUser;
+        lockOverlay.classList.add("hidden");
+        applyUserRoleUI();
+      } else {
+        lockOverlay.classList.remove("hidden");
+      }
+    }
+
+    function updatePinDots() {
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < enteredPin.length);
+      });
+    }
+
+    document.querySelectorAll(".profile-choice").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".profile-choice").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedLoginUser = btn.dataset.pick;
+      });
+    });
+
+    function handlePinDigit(key) {
+      if (key === "clear") {
+        enteredPin = "";
+        updatePinDots();
+        return;
+      }
+      if (key === "back") {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinDots();
+        return;
+      }
+      if (enteredPin.length >= 4) return;
+      enteredPin += key;
+      updatePinDots();
+
+      if (enteredPin.length === 4) {
+        if (enteredPin === SHARED_PIN) {
+          currentUser = selectedLoginUser;
+          localStorage.setItem("usspace_user", currentUser);
+          localStorage.setItem("usspace_pin_ok", SHARED_PIN);
+          enteredPin = "";
+          updatePinDots();
+          lockOverlay.classList.add("hidden");
+          applyUserRoleUI();
+        } else {
+          pinDotsEl.classList.add("shake");
+          setTimeout(() => {
+            pinDotsEl.classList.remove("shake");
+            enteredPin = "";
+            updatePinDots();
+          }, 380);
+        }
+      }
+    }
+
+    document.getElementById("keypad").addEventListener("click", (e) => {
+      const btn = e.target.closest(".key-btn");
+      if (btn) handlePinDigit(btn.dataset.key);
+    });
+
+    document.getElementById("activeUserPill").addEventListener("click", () => {
+      localStorage.removeItem("usspace_pin_ok");
+      enteredPin = "";
+      updatePinDots();
+      lockOverlay.classList.remove("hidden");
+    });
+
+    function applyUserRoleUI() {
+      document.getElementById("activeUserLabel").textContent = capitalize(currentUser);
+      const cardRafa = document.getElementById("cardRafa");
+      const cardNaura = document.getElementById("cardNaura");
+      const hintRafa = document.getElementById("hintRafa");
+      const hintNaura = document.getElementById("hintNaura");
+
+      if (currentUser === "rafa") {
+        cardRafa.classList.add("is-me");
+        cardNaura.classList.remove("is-me");
+        hintRafa.textContent = "Tap buat update status";
+        hintNaura.textContent = "Status Naura";
+      } else {
+        cardNaura.classList.add("is-me");
+        cardRafa.classList.remove("is-me");
+        hintNaura.textContent = "Tap buat update status";
+        hintRafa.textContent = "Status Rafa";
+      }
+    }
+
+    // ==========================================
+    // 5. STREAK & INTERACTION TRACKER
+    // ==========================================
+    function buildStreakPayload() {
+      const today = getLocalDateKey(0);
+      const yesterday = getLocalDateKey(-1);
+      const prev = remoteState.streak || {};
+
+      let count = Number(prev.count) || 0;
+      let rafaToday = prev.lastDate === today ? Boolean(prev.rafaToday) : false;
+      let nauraToday = prev.lastDate === today ? Boolean(prev.nauraToday) : false;
+
+      if (prev.lastDate === today) {
+        count = Math.max(1, count);
+      } else if (prev.lastDate === yesterday) {
+        count += 1;
+      } else {
+        count = 1;
+      }
+
+      if (currentUser === "rafa") rafaToday = true;
+      if (currentUser === "naura") nauraToday = true;
+
+      return {
+        count,
+        lastDate: today,
+        rafaToday,
+        nauraToday
+      };
+    }
+
+    // ==========================================
+    // 6. STATUS BOARD LOGIC
+    // ==========================================
+    const statusModal = document.getElementById("statusModal");
+    const customStatusInput = document.getElementById("customStatusInput");
+
+    function openStatusEditor(owner) {
+      if (owner !== currentUser) return;
+      customStatusInput.value = "";
+      statusModal.classList.add("open");
+    }
+
+    document.getElementById("cardRafa").addEventListener("click", () => openStatusEditor("rafa"));
+    document.getElementById("cardNaura").addEventListener("click", () => openStatusEditor("naura"));
+    document.getElementById("closeStatusModal").addEventListener("click", () => statusModal.classList.remove("open"));
+
+    async function saveMyStatus(newText) {
+      const clean = newText.trim();
+      if (!clean) return;
+      statusModal.classList.remove("open");
+
+      const updates = {};
+      updates[`status/${currentUser}`] = {
+        text: clean,
+        updatedAt: Date.now()
+      };
+      updates["streak"] = buildStreakPayload();
+
+      await update(roomRef, updates);
+    }
+
+    document.getElementById("statusPresets").addEventListener("click", (e) => {
+      const chip = e.target.closest(".preset-chip");
+      if (chip) saveMyStatus(chip.textContent);
+    });
+
+    document.getElementById("saveStatusBtn").addEventListener("click", () => {
+      saveMyStatus(customStatusInput.value);
+    });
+
+    // ==========================================
+    // 7. SEGMENTED TABS
+    // ==========================================
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById("panelPet").classList.toggle("active", target === "pet");
+        document.getElementById("panelDoodle").classList.toggle("active", target === "doodle");
+      });
+    });
+
+    // ==========================================
+    // 8. VIRTUAL PET (MOCHI)
+    // ==========================================
+    const petBody = document.getElementById("petBody");
+    const petTapArea = document.getElementById("petTapArea");
+
+    function spawnHeart() {
+      const heart = document.createElement("div");
+      heart.className = "floating-heart";
+      heart.textContent = ["🤍", "✨", "🩵", "🩷"][Math.floor(Math.random() * 4)];
+      heart.style.left = `${45 + Math.random() * 45}px`;
+      heart.style.top = "35px";
+      petTapArea.appendChild(heart);
+      setTimeout(() => heart.remove(), 1000);
+    }
+
+    function triggerPetBounce() {
+      petBody.classList.remove("bounce");
+      void petBody.offsetWidth;
+      petBody.classList.add("bounce");
+      spawnHeart();
+    }
+
+    petTapArea.addEventListener("click", triggerPetBounce);
+
+    document.querySelectorAll("[data-pet-action]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const action = btn.dataset.petAction;
+        triggerPetBounce();
+
+        const p = remoteState.pet || { hunger: 80, love: 85, energy: 75 };
+        let hunger = Number(p.hunger) || 70;
+        let love = Number(p.love) || 70;
+        let energy = Number(p.energy) || 70;
+        let label = "";
+
+        if (action === "feed") {
+          hunger = Math.min(100, hunger + 15);
+          energy = Math.min(100, energy + 5);
+          label = `${capitalize(currentUser)} ngasih makan Mochi 🍙`;
+        } else if (action === "pet") {
+          love = Math.min(100, love + 15);
+          label = `${capitalize(currentUser)} ngelus Mochi 🤍`;
+        } else if (action === "energy") {
+          energy = Math.min(100, energy + 15);
+          love = Math.min(100, love + 5);
+          label = `${capitalize(currentUser)} ngirim energi ke Mochi ⚡`;
+        }
+
+        const updates = {
+          pet: {
+            hunger,
+            love,
+            energy,
+            lastActionText: label,
+            lastActionAt: Date.now()
+          },
+          streak: buildStreakPayload()
+        };
+
+        await update(roomRef, updates);
+      });
+    });
+
+    // ==========================================
+    // 9. LIVE DOODLE BOARD (CANVAS + FIREBASE)
+    // ==========================================
+    const canvas = document.getElementById("doodleCanvas");
+    const ctx = canvas.getContext("2d");
+    const doodleSyncStatus = document.getElementById("doodleSyncStatus");
+
+    let isDrawing = false;
+    let brushColor = "#f8fafc";
+    let brushSizes = [6, 14, 26];
+    let brushIndex = 0;
+    let undoStack = [];
+    let syncTimer = null;
+    let lastLoadedDoodleTs = 0;
+
+    function fillCanvasBase() {
+      ctx.fillStyle = "#10131c";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    fillCanvasBase();
+
+    function pushUndoSnapshot() {
+      if (undoStack.length >= 15) undoStack.shift();
+      undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      pushUndoSnapshot();
+      isDrawing = true;
+      const { x, y } = getCanvasCoords(e);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = brushColor;
+      ctx.lineWidth = brushSizes[brushIndex];
+      ctx.lineTo(x + 0.1, y + 0.1);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const { x, y } = getCanvasCoords(e);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    });
+
+    function finishStroke() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      ctx.closePath();
+      scheduleDoodleSync();
+    }
+
+    canvas.addEventListener("pointerup", finishStroke);
+    canvas.addEventListener("pointercancel", finishStroke);
+
+    function scheduleDoodleSync() {
+      doodleSyncStatus.textContent = "Menyinkronkan...";
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        const now = Date.now();
+        lastLoadedDoodleTs = now;
+        const imageData = canvas.toDataURL("image/webp", 0.65);
+
+        await update(roomRef, {
+          doodle: {
+            imageData,
+            by: currentUser,
+            updatedAt: now
+          },
+          streak: buildStreakPayload()
+        });
+        doodleSyncStatus.textContent = "Tersimpan ✓";
+      }, 400);
+    }
+
+    document.getElementById("swatchList").addEventListener("click", (e) => {
+      const sw = e.target.closest(".swatch");
+      if (!sw) return;
+      document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+      sw.classList.add("active");
+      brushColor = sw.dataset.color;
+    });
+
+    document.getElementById("btnBrushSize").addEventListener("click", (e) => {
+      brushIndex = (brushIndex + 1) % brushSizes.length;
+      e.target.textContent = ["Tipis", "Sedang", "Tebal"][brushIndex];
+    });
+
+    document.getElementById("btnUndo").addEventListener("click", () => {
+      if (!undoStack.length) return;
+      const prev = undoStack.pop();
+      ctx.putImageData(prev, 0, 0);
+      scheduleDoodleSync();
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      pushUndoSnapshot();
+      fillCanvasBase();
+      scheduleDoodleSync();
+    });
+
+    // ==========================================
+    // 10. REAL-TIME FIREBASE LISTENER
+    // ==========================================
+    const syncDot = document.getElementById("syncDot");
+
+    onValue(roomRef, (snapshot) => {
+      syncDot.classList.remove("offline");
+      const data = snapshot.val();
+      if (!data) return;
+      remoteState = { ...remoteState, ...data };
+
+      // Render Status
+      const sRafa = remoteState.status?.rafa || {};
+      const sNaura = remoteState.status?.naura || {};
+      document.getElementById("textRafa").textContent = sRafa.text || "Belum update status";
+      document.getElementById("timeRafa").textContent = formatClock(sRafa.updatedAt);
+      document.getElementById("textNaura").textContent = sNaura.text || "Belum update status";
+      document.getElementById("timeNaura").textContent = formatClock(sNaura.updatedAt);
+
+      // Render Streak
+      const today = getLocalDateKey(0);
+      const yesterday = getLocalDateKey(-1);
+      const st = remoteState.streak || {};
+      const isAlive = st.lastDate === today || st.lastDate === yesterday;
+      const displayStreak = isAlive ? (st.count || 0) : 0;
+
+      document.getElementById("streakCount").textContent = displayStreak;
+      document.getElementById("dotRafa").classList.toggle("done", st.lastDate === today && Boolean(st.rafaToday));
+      document.getElementById("dotNaura").classList.toggle("done", st.lastDate === today && Boolean(st.nauraToday));
+
+      // Render Pet
+      const pet = remoteState.pet || {};
+      const hoursIdle = pet.lastActionAt ? (Date.now() - pet.lastActionAt) / 36e5 : 0;
+      const decay = Math.floor(hoursIdle * 2);
+
+      const hunger = Math.max(10, (Number(pet.hunger) || 80) - decay);
+      const love = Math.max(10, (Number(pet.love) || 85) - decay);
+      const energy = Math.max(10, (Number(pet.energy) || 75) - decay);
+
+      document.getElementById("valHunger").textContent = `${hunger}%`;
+      document.getElementById("barHunger").style.width = `${hunger}%`;
+      document.getElementById("valLove").textContent = `${love}%`;
+      document.getElementById("barLove").style.width = `${love}%`;
+      document.getElementById("valEnergy").textContent = `${energy}%`;
+      document.getElementById("barEnergy").style.width = `${energy}%`;
+
+      const isSleepy = hoursIdle >= 24 || hunger <= 25 || energy <= 25;
+      petBody.classList.toggle("sleepy", isSleepy);
+      document.getElementById("petMoodBadge").textContent = isSleepy
+        ? "Mochi ngantuk, belum dicek 😴"
+        : "Mochi lagi senang ✨";
+
+      if (pet.lastActionText) {
+        document.getElementById("petLastLog").textContent = `${pet.lastActionText} • ${formatClock(pet.lastActionAt)}`;
+      }
+
+      // Render Doodle from Remote
+      const ddl = remoteState.doodle || {};
+      if (ddl.updatedAt && ddl.updatedAt !== lastLoadedDoodleTs && !isDrawing && ddl.imageData) {
+        lastLoadedDoodleTs = ddl.updatedAt;
+        const img = new Image();
+        img.onload = () => {
+          fillCanvasBase();
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = ddl.imageData;
+        document.getElementById("doodleInfo").textContent = `Coretan dari ${capitalize(ddl.by)} • ${formatClock(ddl.updatedAt)}`;
+      }
+    });
+
+    // Init Lock Check
+    checkUnlockState();
+  </script>
+</body>
+</html>
