@@ -21,8 +21,8 @@
       --glass-border: rgba(255, 255, 255, 0.16);
       --glass-highlight: rgba(255, 255, 255, 0.32);
       --text-primary: #f5f7fa;
-      --text-secondary: rgba(245, 247, 250, 0.62);
-      --text-muted: rgba(245, 247, 250, 0.38);
+      --text-secondary: rgba(245, 247, 250, 0.68);
+      --text-muted: rgba(245, 247, 250, 0.42);
       --accent-rafa: #7dd3fc;
       --accent-naura: #f9a8d4;
       --accent-warm: #fde68a;
@@ -321,7 +321,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Virtual Pet Room */
+    /* Virtual Pet Room & Dynamic Themes */
     .pet-stage {
       border-radius: 28px;
       padding: 18px;
@@ -331,6 +331,49 @@
       gap: 14px;
       position: relative;
       overflow: hidden;
+    }
+
+    .pet-stage > *:not(.pet-room-bg) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pet-room-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      transition: background 0.5s ease, opacity 0.4s ease;
+    }
+
+    .pet-room-bg.theme-glass {
+      background: transparent;
+    }
+
+    .pet-room-bg.theme-starry {
+      background: radial-gradient(circle at 78% 18%, rgba(99, 102, 241, 0.26) 0%, transparent 45%),
+                  linear-gradient(180deg, rgba(10, 15, 38, 0.92) 0%, rgba(20, 27, 62, 0.86) 60%, rgba(11, 15, 32, 0.95) 100%);
+    }
+
+    .pet-room-bg.theme-cozy {
+      background: radial-gradient(circle at 76% 16%, rgba(251, 191, 36, 0.28) 0%, transparent 48%),
+                  linear-gradient(180deg, rgba(46, 29, 21, 0.92) 0%, rgba(68, 41, 29, 0.84) 62%, rgba(30, 19, 14, 0.95) 100%);
+    }
+
+    .pet-room-bg.theme-sunset {
+      background: radial-gradient(circle at 50% 42%, rgba(251, 146, 60, 0.38) 0%, transparent 52%),
+                  linear-gradient(180deg, rgba(46, 22, 68, 0.92) 0%, rgba(154, 58, 86, 0.8) 46%, rgba(217, 112, 82, 0.68) 72%, rgba(24, 16, 34, 0.95) 100%);
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.9); }
+      50% { opacity: 0.95; transform: scale(1.15); }
+    }
+
+    .twinkle-star {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starTwinkle 3.2s ease-in-out infinite;
     }
 
     .pet-top-row {
@@ -344,21 +387,25 @@
     .pet-badge {
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      background: rgba(15, 18, 28, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .wardrobe-trigger {
       font-size: 11.5px;
       font-weight: 600;
       color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -368,7 +415,7 @@
 
     .wardrobe-trigger:active {
       transform: scale(0.95);
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.24);
     }
 
     .pet-avatar-wrap {
@@ -385,7 +432,7 @@
       width: 156px;
       height: 156px;
       animation: petBreathe 3.2s ease-in-out infinite;
-      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.5));
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.52));
     }
 
     .pet-svg-holder.bounce {
@@ -425,8 +472,10 @@
     }
 
     .stat-box {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(12, 14, 22, 0.44);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 16px;
       padding: 10px;
       display: flex;
@@ -446,7 +495,7 @@
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
     }
 
@@ -467,8 +516,10 @@
     .action-btn {
       padding: 12px 8px;
       border-radius: 18px;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(18, 21, 32, 0.5);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: var(--text-primary);
       font-size: 12.5px;
       font-weight: 600;
@@ -482,7 +533,7 @@
 
     .action-btn:active {
       transform: scale(0.94);
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .action-emoji {
@@ -493,6 +544,7 @@
       font-size: 11.5px;
       color: var(--text-secondary);
       text-align: center;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     }
 
     /* Live Doodle Panel */
@@ -608,6 +660,8 @@
     .modal-sheet {
       width: 100%;
       max-width: 420px;
+      max-height: 82dvh;
+      overflow-y: auto;
       border-radius: 28px;
       padding: 20px;
       margin-bottom: var(--safe-bottom);
@@ -653,11 +707,11 @@
     .wardrobe-section {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .wardrobe-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
       text-transform: uppercase;
@@ -671,12 +725,12 @@
     }
 
     .wardrobe-item {
-      padding: 10px 6px;
+      padding: 9px 6px;
       border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.05);
       color: var(--text-secondary);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -932,6 +986,8 @@
     <!-- Panel 1: Virtual Pet -->
     <section id="panelPet" class="panel active">
       <div class="pet-stage glass">
+        <div id="petRoomBg" class="pet-room-bg theme-glass"></div>
+
         <div class="pet-top-row">
           <div id="petMoodBadge" class="pet-badge">Mochi lagi senang ✨</div>
           <button type="button" id="openWardrobeBtn" class="wardrobe-trigger">
@@ -1034,11 +1090,11 @@
     </div>
   </div>
 
-  <!-- Pet Wardrobe & Character Sheet -->
+  <!-- Pet Wardrobe, Character & Room Theme Sheet -->
   <div id="wardrobeModal" class="modal-backdrop">
     <div class="modal-sheet glass">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <strong style="font-size: 15px;">Karakter & Outfit</strong>
+        <strong style="font-size: 15px;">Custom Pet & Kamar</strong>
         <button type="button" id="closeWardrobeModal" class="mini-btn primary">Selesai</button>
       </div>
 
@@ -1104,6 +1160,28 @@
           <button type="button" class="wardrobe-item" data-acc="sprout">
             <span style="font-size: 18px;">🌱</span>
             <span>Sprout</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="wardrobe-section">
+        <div class="wardrobe-label">Latar Kamar</div>
+        <div class="wardrobe-grid" id="roomGrid">
+          <button type="button" class="wardrobe-item active" data-room="glass">
+            <span style="font-size: 18px;">🪟</span>
+            <span>Minimal</span>
+          </button>
+          <button type="button" class="wardrobe-item" data-room="starry">
+            <span style="font-size: 18px;">🌌</span>
+            <span>Berbintang</span>
+          </button>
+          <button type="button" class="wardrobe-item" data-room="cozy">
+            <span style="font-size: 18px;">🛋️</span>
+            <span>Cozy</span>
+          </button>
+          <button type="button" class="wardrobe-item" data-room="sunset">
+            <span style="font-size: 18px;">🌇</span>
+            <span>Senja</span>
           </button>
         </div>
       </div>
@@ -1187,6 +1265,7 @@
         character: "cat",
         outfit: "none",
         accessory: "none",
+        roomTheme: "glass",
         hunger: 80,
         love: 85,
         energy: 75,
@@ -1432,10 +1511,61 @@
     });
 
     // ==========================================
-    // 8. LAYERED SVG PET RENDERER & WARDROBE
+    // 8. ROOM THEME & LAYERED SVG PET RENDERER
     // ==========================================
+    const petRoomBg = document.getElementById("petRoomBg");
     const petSvgHolder = document.getElementById("petSvgHolder");
     const petTapArea = document.getElementById("petTapArea");
+
+    function applyRoomTheme(theme = "glass") {
+      petRoomBg.className = `pet-room-bg theme-${theme}`;
+
+      if (theme === "starry") {
+        petRoomBg.innerHTML = `
+          <svg viewBox="0 0 400 420" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <path d="M324 52 A20 20 0 1 0 346 74 A16 16 0 1 1 324 52 Z" fill="#fef08a" opacity="0.85" />
+            <circle class="twinkle-star" cx="56" cy="64" r="2" fill="#ffffff" />
+            <circle class="twinkle-star" cx="122" cy="48" r="1.5" fill="#bae6fd" style="animation-delay: -1.1s;" />
+            <circle class="twinkle-star" cx="218" cy="58" r="2.2" fill="#fef08a" style="animation-delay: -2.2s;" />
+            <circle class="twinkle-star" cx="278" cy="96" r="1.6" fill="#ffffff" style="animation-delay: -0.6s;" />
+            <circle class="twinkle-star" cx="84" cy="126" r="1.8" fill="#e0e7ff" style="animation-delay: -1.8s;" />
+            <circle class="twinkle-star" cx="348" cy="134" r="1.7" fill="#bae6fd" style="animation-delay: -2.7s;" />
+            <path d="M168 78 L170 84 L176 86 L170 88 L168 94 L166 88 L160 86 L166 84 Z" class="twinkle-star" fill="#fef08a" style="animation-delay: -1.4s;" />
+            <ellipse cx="200" cy="222" rx="84" ry="16" fill="rgba(125, 211, 252, 0.14)" />
+          </svg>
+        `;
+      } else if (theme === "cozy") {
+        petRoomBg.innerHTML = `
+          <svg viewBox="0 0 400 420" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <!-- Arch Window -->
+            <path d="M44 165 V94 A36 36 0 0 1 116 94 V165 Z" fill="rgba(15, 23, 42, 0.55)" stroke="rgba(253, 230, 138, 0.22)" stroke-width="2" />
+            <line x1="80" y1="58" x2="80" y2="165" stroke="rgba(253, 230, 138, 0.2)" stroke-width="2" />
+            <line x1="44" y1="115" x2="116" y2="115" stroke="rgba(253, 230, 138, 0.2)" stroke-width="2" />
+            <circle cx="96" cy="84" r="7" fill="#fef08a" opacity="0.65" />
+            <!-- Warm Pendant Lamp -->
+            <line x1="322" y1="0" x2="322" y2="54" stroke="rgba(254, 243, 199, 0.35)" stroke-width="2" />
+            <path d="M304 68 Q322 48 340 68 Z" fill="#f59e0b" opacity="0.85" />
+            <circle cx="322" cy="70" r="6" fill="#fef3c7" />
+            <!-- Cozy Rug -->
+            <ellipse cx="200" cy="224" rx="96" ry="20" fill="rgba(251, 191, 36, 0.18)" stroke="rgba(253, 230, 138, 0.22)" stroke-width="1.5" />
+          </svg>
+        `;
+      } else if (theme === "sunset") {
+        petRoomBg.innerHTML = `
+          <svg viewBox="0 0 400 420" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <!-- Setting Sun -->
+            <circle cx="200" cy="176" r="46" fill="rgba(254, 215, 170, 0.36)" />
+            <circle cx="200" cy="176" r="32" fill="rgba(253, 186, 116, 0.45)" />
+            <!-- Dusk Clouds -->
+            <path d="M26 122 Q54 106 84 118 Q108 112 126 126 Q86 134 26 122 Z" fill="rgba(255, 228, 230, 0.18)" />
+            <path d="M268 104 Q298 90 326 102 Q352 96 374 110 Q322 118 268 104 Z" fill="rgba(255, 228, 230, 0.2)" />
+            <ellipse cx="200" cy="224" rx="88" ry="16" fill="rgba(251, 146, 60, 0.18)" />
+          </svg>
+        `;
+      } else {
+        petRoomBg.innerHTML = "";
+      }
+    }
 
     function renderPetSVG(charType = "cat", outfit = "none", accessory = "none", isSleepy = false) {
       const palettes = {
@@ -1463,7 +1593,6 @@
           <rect x="98" y="16" width="8" height="32" rx="4" transform="rotate(8 102 32)" fill="${pal.earInner}" />
         `;
       } else {
-        // Cat & Blackcat
         earsSVG = `
           <path d="M40 58 L44 26 L68 46 Z" fill="${pal.body1}" stroke="${pal.body1}" stroke-width="4" stroke-linejoin="round" />
           <path d="M46 52 L48 34 L62 46 Z" fill="${pal.earInner}" />
@@ -1484,7 +1613,7 @@
         ${charType === "bear" ? `<ellipse cx="80" cy="88" rx="16" ry="12" fill="#f5deb3" opacity="0.85" />` : ""}
       `;
 
-      // 3. Outfit Layer (Torso y=96..138)
+      // 3. Outfit Layer
       let outfitSVG = "";
       if (outfit === "hoodie") {
         outfitSVG = `
@@ -1624,10 +1753,10 @@
       });
     });
 
-    // Wardrobe Modal & Live Sync
+    // Wardrobe & Room Modal
     const wardrobeModal = document.getElementById("wardrobeModal");
 
-    function syncWardrobeSelectionUI(charType, outfit, accessory) {
+    function syncWardrobeSelectionUI(charType, outfit, accessory, roomTheme) {
       document.querySelectorAll("#charGrid .wardrobe-item").forEach((el) => {
         el.classList.toggle("active", el.dataset.char === charType);
       });
@@ -1637,11 +1766,19 @@
       document.querySelectorAll("#accGrid .wardrobe-item").forEach((el) => {
         el.classList.toggle("active", el.dataset.acc === accessory);
       });
+      document.querySelectorAll("#roomGrid .wardrobe-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.room === roomTheme);
+      });
     }
 
     document.getElementById("openWardrobeBtn").addEventListener("click", () => {
       const p = remoteState.pet || {};
-      syncWardrobeSelectionUI(p.character || "cat", p.outfit || "none", p.accessory || "none");
+      syncWardrobeSelectionUI(
+        p.character || "cat",
+        p.outfit || "none",
+        p.accessory || "none",
+        p.roomTheme || "glass"
+      );
       wardrobeModal.classList.add("open");
     });
 
@@ -1654,15 +1791,21 @@
       const nextChar = field === "character" ? value : (p.character || "cat");
       const nextOutfit = field === "outfit" ? value : (p.outfit || "none");
       const nextAcc = field === "accessory" ? value : (p.accessory || "none");
+      const nextRoom = field === "roomTheme" ? value : (p.roomTheme || "glass");
       const petName = PET_NAMES[nextChar] || "Mochi";
 
-      syncWardrobeSelectionUI(nextChar, nextOutfit, nextAcc);
+      syncWardrobeSelectionUI(nextChar, nextOutfit, nextAcc, nextRoom);
       renderPetSVG(nextChar, nextOutfit, nextAcc, false);
+      applyRoomTheme(nextRoom);
       triggerPetBounce();
+
+      const actionNote = field === "roomTheme"
+        ? `${capitalize(currentUser)} ganti tema kamar ${petName} 🪟`
+        : `${capitalize(currentUser)} ganti style ${petName} 👕`;
 
       await update(roomRef, {
         [`pet/${field}`]: value,
-        "pet/lastActionText": `${capitalize(currentUser)} ganti style ${petName} 👕`,
+        "pet/lastActionText": actionNote,
         "pet/lastActionAt": Date.now(),
         streak: buildStreakPayload()
       });
@@ -1681,6 +1824,11 @@
     document.getElementById("accGrid").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-acc]");
       if (btn) updatePetStyle("accessory", btn.dataset.acc);
+    });
+
+    document.getElementById("roomGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-room]");
+      if (btn) updatePetStyle("roomTheme", btn.dataset.room);
     });
 
     // ==========================================
@@ -1827,11 +1975,12 @@
       document.getElementById("dotRafa").classList.toggle("done", st.lastDate === today && Boolean(st.rafaToday));
       document.getElementById("dotNaura").classList.toggle("done", st.lastDate === today && Boolean(st.nauraToday));
 
-      // Render Pet & Wardrobe
+      // Render Pet, Wardrobe & Room Theme
       const pet = remoteState.pet || {};
       const charType = pet.character || "cat";
       const outfit = pet.outfit || "none";
       const accessory = pet.accessory || "none";
+      const roomTheme = pet.roomTheme || "glass";
       const petName = PET_NAMES[charType] || "Mochi";
 
       const hoursIdle = pet.lastActionAt ? (Date.now() - pet.lastActionAt) / 36e5 : 0;
@@ -1850,7 +1999,8 @@
 
       const isSleepy = hoursIdle >= 24 || hunger <= 25 || energy <= 25;
       renderPetSVG(charType, outfit, accessory, isSleepy);
-      syncWardrobeSelectionUI(charType, outfit, accessory);
+      applyRoomTheme(roomTheme);
+      syncWardrobeSelectionUI(charType, outfit, accessory, roomTheme);
 
       document.getElementById("petMoodBadge").textContent = isSleepy
         ? `${petName} ngantuk 😴`
@@ -1874,8 +2024,9 @@
       }
     });
 
-    // Init Default Pet & Lock Check
+    // Init Default Pet, Room & Lock Check
     renderPetSVG("cat", "none", "none", false);
+    applyRoomTheme("glass");
     checkUnlockState();
   </script>
 </body>
